@@ -1,0 +1,10 @@
+services:
+  service-a:
+    build: ./service-a
+    container_name: sc1-service-a
+    restart: unless-stopped
+
+  service-b:
+    build: ./service-b
+    container_name: sc1-service-b
+    restart: unless-stopped

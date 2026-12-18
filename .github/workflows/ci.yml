@@ -1,0 +1,92 @@
+name: CI Pipeline - Dependency & Build Standards
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify lockfile is committed
+        run: test -f package-lock.json
+
+      - name: Setup Node.js from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Show Node & npm versions
+        run: |
+          node -v
+          npm -v
+
+      - name: Deterministic install (npm ci)
+        run: npm ci
+
+      - name: Syntax check (index.js)
+        run: npm run check
+
+  test:
+    name: Smoke & HTTP Tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm test
+
+  security-audit:
+    name: Security Audit (npm audit)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - run: npm ci
+      - name: Run dependency vulnerability audit
+        run: npm audit
+
+  docker-build:
+    name: Docker Multi-Stage Build & Run
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build multi-stage Docker images (1.0.0 & 1.0.1)
+        run: |
+          docker build -t latihan-app:1.0.0 .
+          docker build -t latihan-app:1.0.1 .
+          docker images latihan-app
+
+      - name: Run container & verify HTTP endpoints
+        run: |
+          docker run -d -p 3000:3000 --name latihan latihan-app:1.0.0
+          sleep 2
+          curl -sf http://localhost:3000
+          echo ""
+          curl -sf http://localhost:3000/health
+          docker stop latihan && docker rm latihan
