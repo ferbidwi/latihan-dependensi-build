@@ -25,3 +25,6 @@ if (require.main === module) {
 }
 
 module.exports = app;
+
+const brokenSyntax = ; // intentional syntax error for Latihan 6 CI fail test
+
