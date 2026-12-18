@@ -1,0 +1,19 @@
+{
+  "name": "latihan-dependensi-build",
+  "version": "1.0.0",
+  "description": "Latihan dan studi kasus Standar Pengelolaan Dependensi dan Build (Minggu 13)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js",
+    "test": "node tests/app.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "author": "Febri Dwi Hardiyono",
+  "license": "ISC",
+  "dependencies": {
+    "express": "4.18.2"
+  }
+}

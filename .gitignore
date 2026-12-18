@@ -1,0 +1,14 @@
+# Dependencies (lockfile package-lock.json MUST stay tracked)
+node_modules/
+
+# Environment & logs
+.env
+.env.local
+*.log
+npm-debug.log*
+
+# Coverage & OS/temp artifacts
+coverage/
+tmp/
+.DS_Store
+Thumbs.db
