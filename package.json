@@ -14,6 +14,6 @@
   "author": "Febri Dwi Hardiyono",
   "license": "ISC",
   "dependencies": {
-    "express": "4.22.3"
+    "express": "5.3.0"
   }
 }
