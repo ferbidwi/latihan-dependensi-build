@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # --- Stage 1: Builder (install deterministic production dependencies) ---
-FROM node:20.11.1-alpine AS builder
+FROM node:26.14.0-alpine AS builder
 WORKDIR /app
 
 # Copy manifest and lockfile first to optimize Docker layer caching
@@ -12,7 +12,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY index.js ./
 
 # --- Stage 2: Production Runtime ---
-FROM node:20.11.1-alpine AS runner
+FROM node:26.14.0-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
